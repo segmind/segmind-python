@@ -1,0 +1,116 @@
+{
+  "request": {
+    "state": "Customer email: 'I was charged twice for my subscription this month, please refund one.'",
+    "questions": {
+      "is_bug": {
+        "type": "noul",
+        "instructions": "Is this a software bug report?",
+        "criteria": {
+          "true": "Something in the product is broken",
+          "false": "Anything else"
+        }
+      },
+      "team": {
+        "type": "choice",
+        "instructions": "Which team should handle this?",
+        "options": {
+          "billing": "Payments and refunds",
+          "support": null,
+          "sales": null
+        }
+      },
+      "urgency": {
+        "type": "score",
+        "instructions": "How urgent is this?",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ]
+      }
+    }
+  },
+  "reply": {
+    "answers": {
+      "is_bug": {
+        "confidence": null,
+        "probability": 0.24,
+        "status": "ok",
+        "type": "noul"
+      },
+      "team": {
+        "choice": "billing",
+        "confidence": 1.0,
+        "probabilities": {
+          "billing": 1.0,
+          "sales": 0.0,
+          "support": 0.0
+        },
+        "status": "ok",
+        "type": "choice"
+      },
+      "urgency": {
+        "confidence": 0.64,
+        "labels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "probabilities": [
+          0.01,
+          0.76,
+          0.23
+        ],
+        "score": 1.22,
+        "status": "ok",
+        "type": "score"
+      }
+    },
+    "cost": 2.1e-05,
+    "latency_ms": 802,
+    "model": "jev-1.14",
+    "raw": {
+      "answers": {
+        "is_bug": {
+          "noul": 0.24,
+          "type": "noul"
+        },
+        "team": {
+          "choice": "billing",
+          "confidence": 1,
+          "probabilities": {
+            "billing": 1,
+            "sales": 0,
+            "support": 0
+          },
+          "type": "choice"
+        },
+        "urgency": {
+          "confidence": 0.64,
+          "legend": {
+            "0": "low",
+            "1": "medium",
+            "2": "high"
+          },
+          "probabilities": {
+            "0": 0.01,
+            "1": 0.76,
+            "2": 0.23
+          },
+          "score": 1.22,
+          "type": "score"
+        }
+      },
+      "usage": {
+        "input_tokens": 400,
+        "output_tokens": 70
+      }
+    },
+    "usage": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "input_tokens": 400
+    },
+    "warnings": []
+  }
+}

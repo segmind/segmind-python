@@ -49,6 +49,7 @@ result = job.wait(timeout=900)
 - **Files**: Media file upload handling
 - **Generations**: Usage analytics and history
 - **Models**: Model discovery and information
+- **Decisions**: Typed yes/no, choice, score and box questions answered with probabilities
 
 ## Supported Media Formats
 
@@ -121,6 +122,34 @@ reply = segmind.chat("gpt-5.5", prompt="Invent one person.", response_format={
 })
 person = reply.json()   # {'name': 'Mira Solen', 'age': 34}
 ```
+
+### Decision Models
+
+A decision model answers typed questions about a `state` with probabilities, not
+prose. Every decision model takes the same request, so one body can be compared
+across models.
+
+```python
+import segmind
+from segmind.decisions import choice, noul, score
+
+decision = segmind.decide_sync(
+    "jev-1.14",
+    state="Customer email: 'I was charged twice this month, please refund one.'",
+    questions={
+        "is_bug": noul("Is this a software bug report?"),
+        "team": choice("Which team should handle this?", {"billing": "Payments and refunds", "support": None}),
+        "urgency": score("How urgent is this?", ["low", "medium", "high"]),
+    },
+)
+decision.probability("is_bug")   # 0.24
+decision.choice("team")          # 'billing'
+decision.score("urgency")        # 1.22 (expected level index, 0 = low)
+decision.cost, decision.latency_ms
+```
+
+A refused or errored answer has no number: `probability()`, `choice()`, `score()`
+and `box()` return `None` for it, never `0`. `decision.status(key)` says why.
 
 ### PixelFlows
 

@@ -4,6 +4,7 @@ from typing import Optional
 import httpx
 
 from segmind import chat as _chat
+from segmind import decisions as _decisions
 from segmind import v2 as _v2
 from segmind.accounts import Accounts
 from segmind.exceptions import raise_for_status
@@ -171,6 +172,24 @@ class SegmindClient:
         normalized `ChatResponse`, plus `.request_id`.
         """
         return _chat.submit_chat(self, slug, **kwargs)
+
+    def decide(self, slug: str, **kwargs) -> "_decisions.DecisionResponse":
+        """Ask a decision model typed questions — **async (v2) by default**.
+
+        Takes `state=` and `questions=` (see `segmind.decisions` for the
+        question builders), plus optional `images` / `audio` / `video` /
+        `files` and `options`. For a single blocking v1 call use
+        `decide_sync`; for a handle use `submit_decision`.
+        """
+        return _decisions.decide(self, slug, **kwargs)
+
+    def decide_sync(self, slug: str, **kwargs) -> "_decisions.DecisionResponse":
+        """Decision — synchronous single `POST /v1/{slug}` → `DecisionResponse`."""
+        return _decisions.decide_sync(self, slug, **kwargs)
+
+    def submit_decision(self, slug: str, **kwargs) -> "_decisions.AsyncDecisionJob":
+        """Submit an async (v2) decision request; return an `AsyncDecisionJob` handle."""
+        return _decisions.submit_decision(self, slug, **kwargs)
 
     def stream(self, slug: str, **params):
         """Token streaming (not yet supported by the Segmind gateway).

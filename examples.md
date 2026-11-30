@@ -268,6 +268,83 @@ reply = job.wait(timeout=300)
 print(reply.text)
 ```
 
+## Decision Models
+
+A decision model reads a `state` (text, a JSON object, or media) and answers typed
+questions about it with probabilities. The question builders in
+`segmind.decisions` produce the four question types: `noul` (yes/no), `choice`,
+`score` and `box`.
+
+### Ask a Decision Model
+
+```python
+import segmind
+from segmind.decisions import choice, noul, score
+
+decision = segmind.decide_sync(
+    "jev-1.14",
+    state="Customer email: 'I was charged twice for my subscription this month, please refund one.'",
+    questions={
+        "is_bug": noul(
+            "Is this a software bug report?",
+            true="Something in the product is broken",
+            false="Anything else",
+        ),
+        "team": choice(
+            "Which team should handle this?",
+            {"billing": "Payments and refunds", "support": None, "sales": None},
+        ),
+        "urgency": score("How urgent is this?", ["low", "medium", "high"]),
+    },
+)
+print(decision.probability("is_bug"))   # 0.24
+print(decision.choice("team"))          # billing
+print(decision.score("urgency"))        # 1.22
+print(decision.answer("urgency"))       # {'type': 'score', 'status': 'ok', 'score': 1.22, 'probabilities': [...], 'labels': [...], ...}
+print(decision.cost, decision.latency_ms, decision.usage)
+```
+
+`decide_sync` is one blocking `/v1` call, which suits a model that answers in
+about a second. `decide` is async (v2) like `run` and `chat`, and
+`submit_decision` returns a job handle.
+
+### Refusals Carry No Number
+
+```python
+if decision.status("is_bug") != "ok":
+    print("no answer:", decision.answer("is_bug"))   # status 'refused' or 'error'
+assert decision.probability("is_bug") is None or 0 <= decision.probability("is_bug") <= 1
+```
+
+### State as JSON, with an Image
+
+```python
+from segmind.decisions import box, noul
+
+decision = segmind.decide_sync(
+    "jev-1.14",
+    state={"listing": "Red running shoe, size 9", "price": 49},
+    images=["https://example.com/shoe.jpg"],
+    questions={
+        "matches": noul("Does the photo match the listing?"),
+        "logo": box("Where is the brand logo?"),
+    },
+)
+print(decision.box("logo"))   # {'top': ..., 'bottom': ..., 'left': ..., 'right': ...}, each in [0, 1]
+```
+
+Each model takes different media and question types; a request it can't take is
+refused with a 400 that names the field.
+
+### Compare Models
+
+```python
+body = dict(state="...", questions={"is_bug": noul("Is this a software bug report?")})
+for slug in ("jev-1.14", "microsoft-decision-1.1"):
+    d = segmind.decide_sync(slug, **body)
+    print(slug, d.probability("is_bug"), d.cost, d.latency_ms)
+```
+
 ## Files (Segmind Storage)
 
 Upload files to Segmind Storage and receive persistent URLs that can be reused

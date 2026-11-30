@@ -2,6 +2,21 @@
 
 All notable changes to the Segmind Python SDK are documented here.
 
+## Unreleased
+
+### Added
+
+- **Decision models.** `decide()`, `decide_sync()` and `submit_decision()` ask a
+  decision model typed questions about a `state` and return a `DecisionResponse`.
+  - `segmind.decisions` builds the four question types: `noul` (yes/no),
+    `choice`, `score` and `box`.
+  - `DecisionResponse` carries the normalised `answers`, the vendor's `raw`
+    answer, `usage`, the `cost` charged and the model's `latency_ms`.
+  - `probability()`, `choice()`, `score()` and `box()` read an answer, and return
+    `None` for a refused or errored one, never `0`.
+  - `decide()` is async (v2) like `run` and `chat`; `decide_sync()` is one
+    blocking `/v1` call, which suits a model that answers in about a second.
+
 ## 1.5.2 — 2026-11-24
 
 ### Fixed

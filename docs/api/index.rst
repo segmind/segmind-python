@@ -14,6 +14,7 @@ This section contains the complete API reference for all modules in the Segmind 
    webhooks
    files
    generations
+   decisions
    accounts
 
 Core Components
@@ -28,6 +29,7 @@ The SDK is organized around a central :class:`SegmindClient` that provides acces
 * :doc:`webhooks` - Event notifications
 * :doc:`files` - File upload and management
 * :doc:`generations` - Generation history
+* :doc:`decisions` - Decision models: typed questions answered with probabilities
 * :doc:`accounts` - Account management
 
 Getting Started

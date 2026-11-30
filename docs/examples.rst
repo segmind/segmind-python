@@ -309,6 +309,56 @@ List All Models
 
 .. _examples:files:
 
+Decision Models
+---------------
+
+A decision model reads a ``state`` (text, a JSON object, or media) and answers
+typed questions about it with probabilities. The builders in
+``segmind.decisions`` produce the four question types: ``noul`` (yes/no),
+``choice``, ``score`` and ``box``.
+
+Ask a Decision Model
+~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   import segmind
+   from segmind.decisions import choice, noul, score
+
+   decision = segmind.decide_sync(
+       "jev-1.14",
+       state="Customer email: 'I was charged twice for my subscription this month, please refund one.'",
+       questions={
+           "is_bug": noul("Is this a software bug report?"),
+           "team": choice("Which team should handle this?", ["billing", "support", "sales"]),
+           "urgency": score("How urgent is this?", ["low", "medium", "high"]),
+       },
+   )
+   print(decision.probability("is_bug"))   # 0.24
+   print(decision.choice("team"))          # billing
+   print(decision.score("urgency"))        # 1.22
+   print(decision.cost, decision.latency_ms)
+
+``decide_sync`` is one blocking ``/v1`` call; ``decide`` is async (v2) like
+``run`` and ``chat``; ``submit_decision`` returns a job handle.
+
+Refusals Carry No Number
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``probability()``, ``choice()``, ``score()`` and ``box()`` return ``None`` for a
+refused or errored answer, never ``0``. ``decision.status(key)`` is ``"ok"``,
+``"refused"`` or ``"error"``.
+
+Compare Models
+~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   body = dict(state="...", questions={"is_bug": noul("Is this a software bug report?")})
+   for slug in ("jev-1.14", "microsoft-decision-1.1"):
+       d = segmind.decide_sync(slug, **body)
+       print(slug, d.probability("is_bug"), d.cost, d.latency_ms)
+
 Files (Segmind Storage)
 -----------------------
 

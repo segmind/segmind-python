@@ -23,6 +23,18 @@ Usage:
     reply = segmind.chat("gpt-5.5", prompt="Write a haiku about the sea")
     print(reply.text)
 
+    # Ask a decision model typed questions — probabilities, not prose
+    from segmind.decisions import choice, noul
+    decision = segmind.decide_sync(
+        "jev-1.14",
+        state="Customer email: I was charged twice, please refund one.",
+        questions={
+            "is_bug": noul("Is this a software bug report?"),
+            "team": choice("Which team should handle this?", ["billing", "support"]),
+        },
+    )
+    print(decision.probability("is_bug"), decision.choice("team"))
+
     # Upload files
     result = segmind.files.upload("image.png")
     print(result["file_urls"])
@@ -36,8 +48,10 @@ is `run_sync`; `run_async` has been removed (use `run`).
 
 from typing import Optional
 
+from segmind import decisions
 from segmind.chat import AsyncChatJob, ChatResponse, image_url
 from segmind.client import SegmindClient
+from segmind.decisions import AsyncDecisionJob, DecisionResponse
 from segmind.exceptions import SegmindError
 from segmind.v2 import (
     DEFAULT_POLL_INTERVAL_S,
@@ -155,6 +169,30 @@ def submit_chat(slug: str, **kwargs) -> AsyncChatJob:
     return _get_client().submit_chat(slug, **kwargs)
 
 
+def decide(slug: str, **kwargs) -> DecisionResponse:
+    """Decision — **async (v2) by default**, returns a `DecisionResponse`.
+
+    Example:
+        import segmind
+        from segmind.decisions import noul
+        decision = segmind.decide(
+            "jev-1.14", state="...", questions={"is_bug": noul("Is this a bug report?")}
+        )
+        print(decision.probability("is_bug"))
+    """
+    return _get_client().decide(slug, **kwargs)
+
+
+def decide_sync(slug: str, **kwargs) -> DecisionResponse:
+    """Decision — synchronous single `POST /v1/{slug}` → `DecisionResponse`."""
+    return _get_client().decide_sync(slug, **kwargs)
+
+
+def submit_decision(slug: str, **kwargs) -> AsyncDecisionJob:
+    """Submit an async (v2) decision request; return an `AsyncDecisionJob` handle."""
+    return _get_client().submit_decision(slug, **kwargs)
+
+
 # Namespace proxies
 class _Files:
     def upload(self, file_paths):
@@ -249,14 +287,19 @@ __all__ = [
     "DEFAULT_POLL_INTERVAL_S",
     "DEFAULT_POLL_TIMEOUT_S",
     "AsyncChatJob",
+    "AsyncDecisionJob",
     "AsyncJob",
     "ChatResponse",
+    "DecisionResponse",
     "InferenceFailed",
     "InferenceTimeout",
     "SegmindClient",
     "SegmindError",
     "chat",
     "chat_sync",
+    "decide",
+    "decide_sync",
+    "decisions",
     "files",
     "generations",
     "image_url",
@@ -266,5 +309,6 @@ __all__ = [
     "run_sync",
     "submit_async",
     "submit_chat",
+    "submit_decision",
     "webhooks",
 ]

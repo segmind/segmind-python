@@ -168,7 +168,7 @@ result = segmind.pixelflows.run(
 ```python
 import segmind
 
-# Upload a file to your asset library; it streams from disk, so large videos are fine
+# Upload a file of up to 5 GB to your asset library; it streams from disk, never held in memory
 result = segmind.files.upload("path/to/image.png")
 print(result["file_urls"][0])
 # https://images.segmind.com/assets/...

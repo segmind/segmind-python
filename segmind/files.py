@@ -39,7 +39,7 @@ class Files(Namespace):
 
         Args:
             file_paths: Single file path or list of file paths to upload.
-                       Supports images, audio and video.
+                       Supports images, audio and video, up to 5 GB each.
 
         Returns:
             Dictionary containing:
